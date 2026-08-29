@@ -12,7 +12,6 @@ import { TimelineSection } from '@/components/sections/TimelineSection';
 import { VenuePerksSection } from '@/components/sections/VenuePerksSection';
 import { OrganizersSection } from '@/components/sections/OrganizersSection';
 import { FAQSection } from '@/components/sections/FAQSection';
-import { FinalLaunchSection } from '@/components/sections/FinalLaunchSection';
 import { Footer } from '@/components/sections/Footer';
 import { RegisterModal } from '@/components/modals/RegisterModal';
 import { TeamStatusModal } from '@/components/modals/TeamStatusModal';
@@ -111,10 +110,6 @@ export default function Home() {
           <OrganizersSection />
           <FAQSection />
           <VenuePerksSection />
-          <FinalLaunchSection 
-            onOpenRegister={() => setIsRegisterOpen(true)}
-            onOpenStatus={() => setIsStatusOpen(true)}
-          />
         </main>
 
         <Footer 

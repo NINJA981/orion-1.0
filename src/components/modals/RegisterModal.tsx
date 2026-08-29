@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import confetti from 'canvas-confetti';
 import { 
   X, 
   Rocket, 
@@ -48,8 +47,6 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
   const [leaderPhone, setLeaderPhone] = useState('');
   const [leaderEmail, setLeaderEmail] = useState('');
   const [institution, setInstitution] = useState('');
-  const [department, setDepartment] = useState('');
-  const [year, setYear] = useState('3rd Year');
   const [problemStatement, setProblemStatement] = useState(() => {
     if (initialProblemStatement) {
       const match = PROBLEM_STATEMENTS.find(p => p.id === initialProblemStatement || p.code === initialProblemStatement);
@@ -59,8 +56,8 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
   });
 
   // Section 2: Team Members (1 to 5 additional members, total squad 2 to 6)
-  const [members, setMembers] = useState<Array<{ name: string; phone: string; email: string; department: string; year: string }>>([
-    { name: '', phone: '', email: '', department: '', year: '3rd Year' }
+  const [members, setMembers] = useState<Array<{ name: string; phone: string }>>([
+    { name: '', phone: '' }
   ]);
 
   // Section 3: Declarations
@@ -159,7 +156,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
 
   const addMember = () => {
     if (members.length >= 5) return;
-    setMembers([...members, { name: '', phone: '', email: '', department: '', year: '3rd Year' }]);
+    setMembers([...members, { name: '', phone: '' }]);
   };
 
   const removeMember = (index: number) => {
@@ -167,7 +164,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
     setMembers(members.filter((_, idx) => idx !== index));
   };
 
-  const updateMember = (index: number, field: string, value: string) => {
+  const updateMember = (index: number, field: 'name' | 'phone', value: string) => {
     const updated = [...members];
     updated[index] = { ...updated[index], [field]: value };
     setMembers(updated);
@@ -185,15 +182,10 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
       leaderPhone: leaderPhone.trim(),
       leaderEmail: leaderEmail.trim().toLowerCase(),
       institution: institution.trim(),
-      department: department.trim(),
-      year,
       problemStatement,
       members: members.map(m => ({
         name: m.name.trim(),
-        phone: m.phone.trim(),
-        email: m.email.trim(),
-        department: m.department.trim(),
-        year: m.year
+        phone: m.phone.trim()
       })),
       declarations
     };
@@ -249,6 +241,10 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
       setErrorMessage('Please enter a valid 12-digit UPI UTR / Transaction ID.');
       return;
     }
+    if (!payerName.trim()) {
+      setErrorMessage('Please enter the payer name as in your bank / UPI account.');
+      return;
+    }
 
     sound.playClick();
     setIsProcessing(true);
@@ -260,26 +256,20 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           teamId: registeredTeamData.teamId,
+          accessToken: registeredTeamData.accessToken,
           utrNumber: utrNumber.trim().toUpperCase(),
-          payerName: (payerName || leaderName).trim(),
+          payerName: payerName.trim(),
           amount: 100
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit payment details');
+        throw new Error(data.error || 'Payment submission failed');
       }
 
-      // Trigger Celebration Confetti
-      confetti({
-        particleCount: 100,
-        spread: 80,
-        origin: { y: 0.6 }
-      });
-      sound.playSuccessCelebration();
-
-      setCurrentStep(6); // Go to Final Dossier
+      sound.playSuccessFanfare();
+      setCurrentStep(6); // Confirmation screen
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Payment submission failed';
       setErrorMessage(msg);
@@ -453,37 +443,6 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[11px] font-mono-hud text-[#BAE6FD] mb-1">
-                    DEPARTMENT / BRANCH
-                  </label>
-                  <input
-                    type="text"
-                    value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
-                    placeholder="e.g. CSE, IT, AI&DS, ECE"
-                    className="w-full px-3.5 py-2.5 bg-[#040E24] border border-[rgba(212,233,255,0.15)] text-white text-xs font-mono-hud focus:border-[#38BDF8] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-mono-hud text-[#BAE6FD] mb-1">
-                    ACADEMIC YEAR
-                  </label>
-                  <select
-                    value={year}
-                    onChange={(e) => setYear(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-[#040E24] border border-[rgba(212,233,255,0.15)] text-white text-xs font-mono-hud focus:border-[#38BDF8] focus:outline-none cursor-pointer"
-                  >
-                    <option value="1st Year">1st Year Undergraduate</option>
-                    <option value="2nd Year">2nd Year Undergraduate</option>
-                    <option value="3rd Year">3rd Year Undergraduate</option>
-                    <option value="4th Year">4th Year Undergraduate</option>
-                    <option value="Postgraduate / Masters">Postgraduate / Masters</option>
-                    <option value="Working Professional">Working Professional</option>
-                  </select>
-                </div>
-
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-mono-hud text-[#BAE6FD] mb-1">
                     SELECT CHALLENGE TRACK / PROBLEM STATEMENT <span className="text-[#38BDF8]">*</span>
@@ -527,7 +486,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   <button
                     type="button"
                     onClick={addMember}
-                    className="px-2.5 py-1 text-[10px] font-mono-hud bg-[#0B2556] border border-[#38BDF8]/40 text-[#38BDF8] hover:bg-[#38BDF8]/20 transition-colors"
+                    className="px-2.5 py-1 text-[10px] font-mono-hud bg-[#0B2556] border border-[#38BDF8]/40 text-[#38BDF8] hover:bg-[#38BDF8]/20 transition-colors cursor-pointer"
                   >
                     + ADD MEMBER
                   </button>
@@ -545,7 +504,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                         <button
                           type="button"
                           onClick={() => removeMember(idx)}
-                          className="text-[10px] font-mono text-rose-400 hover:underline"
+                          className="text-[10px] font-mono text-rose-400 hover:underline cursor-pointer"
                         >
                           Remove
                         </button>
@@ -577,32 +536,6 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                           value={member.phone}
                           onChange={(e) => updateMember(idx, 'phone', e.target.value)}
                           placeholder="10-digit mobile"
-                          className="w-full px-3 py-2 bg-[#020817] border border-white/10 text-white text-xs font-mono-hud focus:border-[#38BDF8] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-mono-hud text-slate-300 mb-0.5">
-                          EMAIL (OPTIONAL)
-                        </label>
-                        <input
-                          type="email"
-                          value={member.email}
-                          onChange={(e) => updateMember(idx, 'email', e.target.value)}
-                          placeholder="member@email.com"
-                          className="w-full px-3 py-2 bg-[#020817] border border-white/10 text-white text-xs font-mono-hud focus:border-[#38BDF8] focus:outline-none"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-mono-hud text-slate-300 mb-0.5">
-                          DEPARTMENT (OPTIONAL)
-                        </label>
-                        <input
-                          type="text"
-                          value={member.department}
-                          onChange={(e) => updateMember(idx, 'department', e.target.value)}
-                          placeholder="e.g. CSE / IT"
                           className="w-full px-3 py-2 bg-[#020817] border border-white/10 text-white text-xs font-mono-hud focus:border-[#38BDF8] focus:outline-none"
                         />
                       </div>
@@ -644,7 +577,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                 {[
                   {
                     key: 'accurateInfo' as const,
-                    label: 'Accurate Information: I declare that all squad member names, emails, contact numbers, and institutional affiliations provided are authentic and accurate.'
+                    label: 'Accurate Information: I declare that all squad member names, contact numbers, and institutional affiliations provided are authentic and accurate.'
                   },
                   {
                     key: 'membersBelong' as const,
@@ -728,13 +661,12 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-white/10 pb-3">
                   <div>
                     <span className="text-[10px] font-mono-hud text-[#7DD3FC] block">LEADER</span>
-                    <div className="text-white">{leaderName} ({leaderPhone})</div>
+                    <div className="text-white font-medium">{leaderName} ({leaderPhone})</div>
                     <div className="text-slate-400 text-[11px]">{leaderEmail}</div>
                   </div>
                   <div>
                     <span className="text-[10px] font-mono-hud text-[#7DD3FC] block">INSTITUTION</span>
-                    <div className="text-white">{institution}</div>
-                    <div className="text-slate-400 text-[11px]">{department} • {year}</div>
+                    <div className="text-white font-medium">{institution}</div>
                   </div>
                 </div>
 
@@ -813,6 +745,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                     {/* QR Code Frame */}
                     <div className="md:col-span-4 flex flex-col items-center justify-center p-3 bg-[#040E24] border border-[#38BDF8]/40 shadow-[0_0_20px_rgba(56,189,248,0.15)] relative">
                       <div className="w-full max-w-[170px] aspect-square bg-white p-2 rounded-sm relative flex items-center justify-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img 
                           src="/orion_payment_qr.jpg" 
                           alt="Official Orion 1.0 Round 1 UPI QR Code" 
@@ -829,12 +762,12 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                       <div className="p-3 bg-[#07193D] border border-dashed border-[#38BDF8]/40 flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div>
                           <span className="text-[10px] font-mono-hud text-[#7DD3FC] block">OFFICIAL UPI ID</span>
-                          <strong className="text-white font-mono text-sm select-all">orion.sathyabama@upi</strong>
+                          <strong className="text-white font-mono text-sm select-all">8870227906@upi</strong>
                           <div className="text-[10px] text-slate-300 mt-0.5">Payee: ORION 1.0 — Microsoft Club SIST</div>
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleCopy('orion.sathyabama@upi', 'id')}
+                          onClick={() => handleCopy('8870227906@upi', 'id')}
                           className="px-3 py-1.5 bg-[#0B2556] border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-mono flex items-center gap-1.5 cursor-pointer hover:bg-[#0B2556]/80 transition-colors shrink-0"
                         >
                           {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -843,7 +776,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                       </div>
 
                       <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
-                        1. Scan the QR code above or transfer flat <strong>₹100</strong> to <code>orion.sathyabama@upi</code> via GPay, PhonePe, Paytm, BHIM, or Cred.<br />
+                        1. Scan the QR code above or transfer flat <strong>₹100</strong> to <code>8870227906@upi</code> via GPay, PhonePe, Paytm, BHIM, or Cred.<br />
                         2. After payment, copy the <strong>12-digit UPI Reference / UTR Number</strong>.<br />
                         3. Enter the UTR and Payer Name below to lock your registration.
                       </p>

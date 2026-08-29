@@ -694,14 +694,14 @@ export default function TeamPortalPage() {
                             <div>
                               <div className="text-[9px] font-mono-hud text-slate-400">UPI ID</div>
                               <div className="text-white font-mono font-bold text-sm select-all">
-                                {config?.upiId || 'orion.sathyabama@upi'}
+                                {config?.upiId || '8870227906@upi'}
                               </div>
                               <div className="text-[10px] text-slate-400">
                                 Payee: {config?.upiPayeeName || 'ORION 1.0 — Microsoft Club SIST'}
                               </div>
                             </div>
                             <button
-                              onClick={() => handleCopy(config?.upiId || 'orion.sathyabama@upi', 'id')}
+                              onClick={() => handleCopy(config?.upiId || '8870227906@upi', 'id')}
                               className="px-2.5 py-1 bg-[#0B2556] text-[#38BDF8] text-[10px] font-mono border border-[#38BDF8]/40 cursor-pointer hover:bg-[#0B2556]/80 transition-colors shrink-0"
                             >
                               {copiedId ? 'COPIED' : 'COPY'}

@@ -32,7 +32,7 @@ const DEFAULT_CONFIG: SystemConfig = {
   round1SubmissionDeadline: '2026-09-08T23:59:59+05:30',
   allowRound1Resubmission: true,
   maxFileSizeMb: 25,
-  upiId: 'orion.sathyabama@upi',
+  upiId: '8870227906@upi',
   upiPayeeName: 'ORION 1.0 — Microsoft Club SIST',
   upiQrCodeUrl: '/orion_payment_qr.jpg',
   round1FeeInr: 100,

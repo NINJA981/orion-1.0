@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { 
   Rocket, 
   Search, 
@@ -11,7 +9,6 @@ import { CountdownTimer } from '../common/CountdownTimer';
 import { ScrollReveal } from '../common/ScrollReveal';
 import { sound } from '../../audio/soundEffects';
 import { EVENT_METRICS } from '../../data/orionData';
-import CountUp from '../common/CountUp';
 
 interface HeroSectionProps {
   onOpenRegister: () => void;
@@ -20,22 +17,6 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRegister, onOpenStatus, onExplorePrizes }) => {
-  const [liveCounts, setLiveCounts] = useState({ registeredTeams: 0, paymentConfirmed: 0 });
-
-  useEffect(() => {
-    fetch('/api/registrations/count')
-      .then((res) => res.json())
-      .then((data) => {
-        if (typeof data.registeredTeams === 'number') {
-          setLiveCounts({
-            registeredTeams: data.registeredTeams,
-            paymentConfirmed: data.paymentConfirmed || 0
-          });
-        }
-      })
-      .catch(() => {});
-  }, []);
-
   const handleStatusClick = () => {
     sound.playClick();
     if (onOpenStatus) {
@@ -167,25 +148,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRegister, onOpen
         </ScrollReveal>
 
       </div>
-
-      {/* Live Registration Telemetry Counter Box */}
-      <ScrollReveal direction="up" delay={220} duration={600} className="w-full max-w-xl mx-auto mb-10">
-        <div className="p-3.5 bg-[#0B1220]/90 border border-[#00BCF2]/30 flex items-center justify-around text-center shadow-xl backdrop-blur-md">
-          <div>
-            <div className="text-[10px] font-mono-hud text-slate-400 uppercase tracking-wider">TEAMS REGISTERED</div>
-            <div className="text-xl sm:text-2xl font-mono-hud font-black text-white flex items-center justify-center gap-1">
-              <CountUp to={liveCounts.registeredTeams} from={0} duration={1.5} separator="," />
-            </div>
-          </div>
-          <div className="h-8 w-px bg-white/10" />
-          <div>
-            <div className="text-[10px] font-mono-hud text-emerald-400 font-bold uppercase tracking-wider">PAYMENT CONFIRMED</div>
-            <div className="text-xl sm:text-2xl font-mono-hud font-black text-emerald-400 flex items-center justify-center gap-1">
-              <CountUp to={liveCounts.paymentConfirmed} from={0} duration={1.5} separator="," />
-            </div>
-          </div>
-        </div>
-      </ScrollReveal>
 
       {/* Modern Key Metrics Ribbon */}
       <ScrollReveal direction="up" delay={250} duration={650} className="w-full max-w-5xl mb-12">
