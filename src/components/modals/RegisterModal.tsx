@@ -5,6 +5,7 @@ import {
   X, 
   Rocket, 
   CheckCircle2, 
+  Clock,
   ShieldAlert, 
   CreditCard, 
   Users, 
@@ -835,22 +836,23 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
             </div>
           )}
 
-          {/* STEP 6: Final Confirmed Dossier */}
+          {/* STEP 6: Submission Pending Verification Dossier */}
           {currentStep === 6 && registeredTeamData && (
             <div className="space-y-5 text-center">
-              <div className="w-16 h-16 bg-emerald-950/80 border border-emerald-400 rounded-none mx-auto flex items-center justify-center text-emerald-400 shadow-[0_0_25px_rgba(52,211,153,0.4)]">
-                <CheckCircle2 className="w-8 h-8" />
+              <div className="w-16 h-16 bg-amber-950/70 border border-amber-400/80 rounded-none mx-auto flex items-center justify-center text-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.35)]">
+                <Clock className="w-8 h-8" />
               </div>
 
               <div>
-                <span className="text-[10px] font-mono-hud text-emerald-400 font-bold tracking-widest uppercase">
-                  MISSION REGISTRATION CONFIRMED
+                <span className="text-[10px] font-mono-hud text-amber-400 font-bold tracking-widest uppercase inline-flex items-center gap-1.5 px-3 py-1 bg-amber-950/50 border border-amber-400/30">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                  PAYMENT VERIFICATION PENDING
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-display font-black text-white mt-1">
-                  WELCOME ABOARD, {registeredTeamData.teamName.toUpperCase()}
+                <h3 className="text-2xl sm:text-3xl font-display font-black text-white mt-3">
+                  REGISTRATION SUBMITTED, {registeredTeamData.teamName.toUpperCase()}
                 </h3>
-                <p className="text-xs text-[#BAE6FD] max-w-md mx-auto mt-2">
-                  Your squad has been enrolled for ORION 1.0. Your payment UTR has been logged for administrative verification.
+                <p className="text-xs text-[#BAE6FD] max-w-lg mx-auto mt-2 leading-relaxed">
+                  Your squad enrollment and payment UTR have been recorded. <strong>Admins will verify your payment status and update it in your Team Portal.</strong>
                 </p>
               </div>
 
@@ -864,7 +866,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy(registeredTeamData.teamId, 'id')}
-                    className="px-3 py-1.5 bg-[#0B2556] border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-mono flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 bg-[#0B2556] border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-mono flex items-center gap-1.5 cursor-pointer hover:bg-[#0B2556]/80 transition-colors"
                   >
                     {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedId ? 'COPIED' : 'COPY'}</span>
@@ -879,15 +881,15 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy(registeredTeamData.accessToken, 'pass')}
-                    className="px-3 py-1.5 bg-[#0B2556] border border-amber-400/40 text-amber-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 bg-[#0B2556] border border-amber-400/40 text-amber-300 text-xs font-mono flex items-center gap-1.5 cursor-pointer hover:bg-[#0B2556]/80 transition-colors"
                   >
                     {copiedPass ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedPass ? 'COPIED' : 'COPY'}</span>
                   </button>
                 </div>
 
-                <div className="p-2.5 bg-[#020817] border border-white/5 text-[10px] font-mono text-slate-300">
-                  ⚠️ Save your Team ID and Passcode. You will use these to log in to the <strong>Team Portal</strong> to submit your Round 1 PPT and check Round 2 Selection.
+                <div className="p-2.5 bg-[#020817] border border-amber-400/30 text-[10px] font-mono text-amber-200/90 leading-relaxed">
+                  ⏳ <strong>Payment Status: Pending Verification</strong>. Save your Team ID and Passcode. You can log in to your <strong>Team Portal</strong> anytime to monitor your payment verification status and access Round 1 PPT submission once verified.
                 </div>
               </div>
 
@@ -898,7 +900,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
                   onClick={onClose}
                   className="btn-glow-cyan w-full sm:w-auto px-7 py-3 font-display font-black text-xs text-[#040E24] bg-gradient-to-r from-[#FFFFFF] via-[#BAE6FD] to-[#38BDF8] flex items-center justify-center gap-2 cursor-pointer shadow-lg active:scale-95"
                 >
-                  <span>LAUNCH TEAM PORTAL</span>
+                  <span>GO TO TEAM PORTAL</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
