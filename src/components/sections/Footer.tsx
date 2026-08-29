@@ -34,7 +34,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenRegister }) => {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img 
                     src="/logo.png" 
-                    alt="ORION 1.0" 
+                    alt="ORION 1.0 — Microsoft Club SIST Hackathon" 
                     className="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(56,189,248,0.7)]" 
                   />
                 </div>

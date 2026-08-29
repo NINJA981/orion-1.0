@@ -81,7 +81,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenRegister, onOpen
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img 
               src="/logo.png" 
-              alt="ORION 1.0 Official Logo" 
+              alt="ORION 1.0 — 24H National Level Hackathon Official Logo - Microsoft Club SIST, Sathyabama Institute of Science and Technology" 
               className="relative w-full h-full object-contain filter drop-shadow-[0_0_35px_rgba(0,188,242,0.75)] group-hover:scale-105 transition-transform duration-500" 
             />
           </div>
